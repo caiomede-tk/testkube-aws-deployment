@@ -1,0 +1,32 @@
+## =============================================================================
+## Testkube Enterprise - AWS ALB Ingress Controller Overlay
+## =============================================================================
+## Use this overlay if you prefer the AWS Load Balancer Controller (ALB)
+## instead of the NGINX Ingress Controller.
+##
+## Note: NGINX Ingress Controller is the recommended and best-tested option.
+##       ALB can be used, but ensure HTTP/2 is enabled for gRPC endpoints.
+## =============================================================================
+
+testkube-cloud-api:
+  ingress:
+    className: "alb"
+    annotations:
+      alb.ingress.kubernetes.io/scheme: "internet-facing"
+      alb.ingress.kubernetes.io/target-type: "ip"
+      alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS":443}]'
+      alb.ingress.kubernetes.io/certificate-arn: "<ACM_CERTIFICATE_ARN>"
+      alb.ingress.kubernetes.io/ssl-policy: "ELBSecurityPolicy-TLS13-1-2-2021-06"
+      alb.ingress.kubernetes.io/backend-protocol: "HTTP"
+      alb.ingress.kubernetes.io/healthcheck-path: "/health"
+
+testkube-cloud-ui:
+  ingress:
+    className: "alb"
+    annotations:
+      alb.ingress.kubernetes.io/scheme: "internet-facing"
+      alb.ingress.kubernetes.io/target-type: "ip"
+      alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS":443}]'
+      alb.ingress.kubernetes.io/certificate-arn: "<ACM_CERTIFICATE_ARN>"
+      alb.ingress.kubernetes.io/ssl-policy: "ELBSecurityPolicy-TLS13-1-2-2021-06"
+      alb.ingress.kubernetes.io/backend-protocol: "HTTP"

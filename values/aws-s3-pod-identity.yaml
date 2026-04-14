@@ -1,0 +1,45 @@
+## =============================================================================
+## Testkube Enterprise - AWS S3 Storage with EKS Pod Identity
+## =============================================================================
+## Use this overlay to switch from MinIO to AWS S3 using EKS Pod Identity.
+##
+## EKS Pod Identity is simpler than IRSA — no OIDC provider setup, no service
+## account annotations. Instead, you create a Pod Identity Association via the
+## AWS API (or console) that maps a service account to an IAM role directly.
+##
+## Prerequisites:
+##   1. EKS cluster running Kubernetes 1.24+ with the Pod Identity Agent addon.
+##   2. An S3 bucket created in the target AWS region.
+##   3. An IAM role with S3 permissions (see iam/iam-policy-s3.json).
+##   4. An IAM trust policy that allows pods.eks.amazonaws.com
+##      (see iam/iam-trust-policy-pod-identity.json).
+##   5. Pod Identity Associations created for both service accounts
+##      (see README for aws cli commands).
+##   6. CORS configured on the S3 bucket (see iam/s3-cors-configuration.json).
+## =============================================================================
+
+global:
+  storage:
+    endpoint: "s3.amazonaws.com"
+    region: "<AWS_REGION>"              # e.g. us-east-1
+    outputsBucket: "<S3_BUCKET_NAME>"   # e.g. testkube-artifacts
+    secure: true
+    accessKeyId: ""
+    secretAccessKey: ""
+
+testkube-cloud-api:
+  serviceAccount:
+    create: true
+    name: testkube-enterprise-api
+    ## No annotations needed — Pod Identity uses associations instead of SA annotations
+    annotations: {}
+
+testkube-worker-service:
+  serviceAccount:
+    create: true
+    name: testkube-worker-service
+    annotations: {}
+
+## Disable in-cluster MinIO when using S3
+minio:
+  enabled: false

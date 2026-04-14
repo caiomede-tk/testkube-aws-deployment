@@ -1,0 +1,39 @@
+## =============================================================================
+## Testkube Enterprise - AWS S3 Storage with IRSA (IAM Roles for Service Accounts)
+## =============================================================================
+## Use this overlay to switch from MinIO to AWS S3 for artifact storage.
+##
+## Prerequisites:
+##   1. An S3 bucket created in the target AWS region.
+##   2. An IAM role with S3 permissions (see iam-policy-s3.json).
+##   3. A trust relationship between EKS OIDC provider and the IAM role
+##      (see iam-trust-policy-s3.json).
+##   4. CORS configured on the S3 bucket (see s3-cors-configuration.json).
+## =============================================================================
+
+global:
+  storage:
+    endpoint: "s3.amazonaws.com"
+    region: "<AWS_REGION>"              # e.g. us-east-1
+    outputsBucket: "<S3_BUCKET_NAME>"   # e.g. testkube-artifacts
+    secure: true
+    accessKeyId: ""
+    secretAccessKey: ""
+
+testkube-cloud-api:
+  serviceAccount:
+    create: true
+    name: testkube-enterprise-api
+    annotations:
+      eks.amazonaws.com/role-arn: "arn:aws:iam::<AWS_ACCOUNT_ID>:role/<ROLE_NAME>"
+
+testkube-worker-service:
+  serviceAccount:
+    create: true
+    name: testkube-worker-service
+    annotations:
+      eks.amazonaws.com/role-arn: "arn:aws:iam::<AWS_ACCOUNT_ID>:role/<ROLE_NAME>"
+
+## Disable in-cluster MinIO when using S3
+minio:
+  enabled: false

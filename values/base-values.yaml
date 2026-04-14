@@ -1,0 +1,129 @@
+## =============================================================================
+## Testkube Enterprise - Base Values for AWS EKS Deployment
+## =============================================================================
+## This file contains the common configuration shared across environments.
+## Override environment-specific settings in the corresponding overlay file.
+## =============================================================================
+
+## ---------------------------------------------------------------------------
+## Global Settings
+## ---------------------------------------------------------------------------
+global:
+  ## License key for Testkube Enterprise (online format).
+  ## For production, use a Kubernetes Secret instead (see enterpriseLicenseSecretRef).
+  # enterpriseLicenseKey: "XXXXXX-XXXXXX-XXXXXX-XXXXXX-XXXXXX-V3"
+  enterpriseLicenseSecretRef: "testkube-license"
+
+  ## Domain configuration — update with your actual domain.
+  domain: "testkube.example.com"
+
+  ## Ingress settings
+  ingress:
+    enabled: true
+
+  ## Credentials encryption (required for Secrets & runner tokens)
+  credentials:
+    masterPassword:
+      secretKeyRef:
+        name: testkube-master-password
+        key: password
+
+  ## Storage defaults (overridden by aws-s3-storage.yaml when using S3)
+  storage:
+    endpoint: ""
+    outputsBucket: "testkube-artifacts"
+
+  ## TLS settings — cert-manager is recommended
+  certificateProvider: "cert-manager"
+  certManager:
+    issuerRef: "letsencrypt-prod"
+
+## ---------------------------------------------------------------------------
+## Dex (Identity Provider)
+## ---------------------------------------------------------------------------
+## Configure your OIDC / OAuth2 connector below.
+## See https://dexidp.io/docs/connectors/ for all supported connectors.
+dex:
+  configTemplate:
+    additionalConfig: |
+      connectors: []
+      # Example — uncomment and fill in for your IdP:
+      # connectors:
+      #   - type: oidc
+      #     id: my-idp
+      #     name: "My Identity Provider"
+      #     config:
+      #       issuer: https://accounts.google.com
+      #       clientID: $CLIENT_ID
+      #       clientSecret: $CLIENT_SECRET
+      #       redirectURI: https://api.testkube.example.com/idp/callback
+
+## ---------------------------------------------------------------------------
+## Control Plane - API
+## ---------------------------------------------------------------------------
+testkube-cloud-api:
+  serviceAccount:
+    create: true
+    name: testkube-enterprise-api
+    annotations: {}
+
+  api:
+    features:
+      bootstrapOrg: "default"
+      bootstrapEnv: "default"
+      bootstrapAdmin: "admin@example.com"
+      disablePersonalOrgs: true
+
+  prometheus:
+    enabled: true
+
+## ---------------------------------------------------------------------------
+## Control Plane - Worker Service
+## ---------------------------------------------------------------------------
+testkube-worker-service:
+  serviceAccount:
+    create: true
+    name: testkube-worker-service
+    annotations: {}
+
+## ---------------------------------------------------------------------------
+## Storage (MinIO - default, override in S3 overlay)
+## ---------------------------------------------------------------------------
+minio:
+  enabled: true
+  resources:
+    requests:
+      cpu: "500m"
+      memory: "1Gi"
+  persistence:
+    enabled: true
+    size: 20Gi
+    storageClass: "gp3"
+
+## ---------------------------------------------------------------------------
+## MongoDB
+## ---------------------------------------------------------------------------
+mongodb:
+  resources:
+    requests:
+      cpu: "500m"
+      memory: "1Gi"
+  persistence:
+    enabled: true
+    size: 10Gi
+    storageClass: "gp3"
+
+## ---------------------------------------------------------------------------
+## NATS
+## ---------------------------------------------------------------------------
+nats:
+  nats:
+    resources:
+      requests:
+        cpu: "250m"
+        memory: "512Mi"
+  cluster:
+    enabled: true
+    replicas: 3
+  natsBox:
+    enabled: false

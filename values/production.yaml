@@ -1,0 +1,93 @@
+## =============================================================================
+## Testkube Enterprise - Production Settings Overlay
+## =============================================================================
+## Applies production-grade resource requests, replicas, PDBs, and affinity.
+## =============================================================================
+
+## ---------------------------------------------------------------------------
+## Control Plane - API
+## ---------------------------------------------------------------------------
+testkube-cloud-api:
+  replicaCount: 2
+  resources:
+    requests:
+      cpu: "500m"
+      memory: "1Gi"
+    limits:
+      cpu: "2"
+      memory: "2Gi"
+  podDisruptionBudget:
+    enabled: true
+    minAvailable: 1
+  affinity:
+    podAntiAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          podAffinityTerm:
+            labelSelector:
+              matchExpressions:
+                - key: app.kubernetes.io/name
+                  operator: In
+                  values:
+                    - testkube-cloud-api
+            topologyKey: "kubernetes.io/hostname"
+
+## ---------------------------------------------------------------------------
+## Control Plane - Worker Service
+## ---------------------------------------------------------------------------
+testkube-worker-service:
+  replicaCount: 2
+  resources:
+    requests:
+      cpu: "1"
+      memory: "2Gi"
+    limits:
+      cpu: "2"
+      memory: "4Gi"
+  podDisruptionBudget:
+    enabled: true
+    minAvailable: 1
+
+## ---------------------------------------------------------------------------
+## Control Plane - Dashboard UI
+## ---------------------------------------------------------------------------
+testkube-cloud-ui:
+  replicaCount: 2
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "128Mi"
+    limits:
+      cpu: "500m"
+      memory: "256Mi"
+
+## ---------------------------------------------------------------------------
+## MongoDB
+## ---------------------------------------------------------------------------
+mongodb:
+  resources:
+    requests:
+      cpu: "1"
+      memory: "2Gi"
+    limits:
+      cpu: "2"
+      memory: "4Gi"
+  persistence:
+    size: 50Gi
+    storageClass: "gp3"
+
+## ---------------------------------------------------------------------------
+## NATS
+## ---------------------------------------------------------------------------
+nats:
+  nats:
+    resources:
+      requests:
+        cpu: "500m"
+        memory: "1Gi"
+      limits:
+        cpu: "1"
+        memory: "2Gi"
+  cluster:
+    enabled: true
+    replicas: 3
